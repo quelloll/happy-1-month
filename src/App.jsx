@@ -594,7 +594,11 @@ function PageFlower({ onBack }) {
 }
 
 // ─── Page: Music ─────────────────────────────────────────────
-function PageMusic({ onBack }) {
+function PageMusic({ onBack, onEnter }) {
+  useEffect(() => {
+    onEnter?.();
+  }, []);
+
   return (
     <div style={styles.page}>
       <div className="anim-fade-up" style={{ textAlign: "center", marginBottom: "2rem" }}>
@@ -717,16 +721,27 @@ function PageLetter({ onBack }) {
 // ─── App Root ─────────────────────────────────────────────────
 export default function App() {
   const [page, setPage] = useState("landing");
+  const audioRef = useRef(null);
 
   return (
     <div style={styles.app}>
+      <audio ref={audioRef} src="/lagu-cant.mp3" loop />
       <Petals />
+      {page === "landing" && (
+        <PageLanding
+          onYes={() => {
+            audioRef.current?.play();
+            setPage("menu");
+          }}
+          onNo={() => setPage("sad")}
+        />
+      )}
       {page === "landing" && <PageLanding onYes={() => setPage("menu")} onNo={() => setPage("sad")} />}
       {page === "sad" && <PageSad onBack={() => setPage("landing")} />}
       {page === "menu" && <PageMenu onCard={(id) => setPage(id)} />}
       {page === "gallery" && <PageGallery onBack={() => setPage("menu")} />}
       {page === "flower" && <PageFlower onBack={() => setPage("menu")} />}
-      {page === "music" && <PageMusic onBack={() => setPage("menu")} />}
+      {page === "music" && <PageMusic onBack={() => { audioRef.current?.play(); setPage("menu"); }} onEnter={() => audioRef.current?.pause()} />}
       {page === "letter" && <PageLetter onBack={() => setPage("menu")} />}
     </div>
   );
